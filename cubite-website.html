@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CU Bite — Skip the Queue, Not the Meal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF6EC;
+    --cream-dim:#F3EBDB;
+    --ink:#22301E;
+    --ink-soft:#4A5847;
+    --orange:#F2643B;
+    --orange-deep:#C63C1E;
+    --green:#2F6B3A;
+    --green-light:#8FBF6F;
+    --gold:#E3A73B;
+    --red-crowd:#E4483A;
+    --yellow-crowd:#F0B429;
+    --green-crowd:#3FA34D;
+    --line:rgba(34,48,30,0.14);
+    --paper:#FFFDF8;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important;}
+  }
+  h1,h2,h3,h4{
+    font-family:'Fraunces',serif;
+    margin:0;
+    line-height:1.05;
+    letter-spacing:-0.01em;
+    color:var(--ink);
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:inherit;}
+  img{max-width:100%;display:block;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px;}
+  section{position:relative;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--orange-deep);
+    font-weight:600;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:7px;height:7px;border-radius:50%;
+    background:var(--green-crowd);
+    box-shadow:0 0 0 3px rgba(63,163,77,0.18);
+  }
+  button{font-family:inherit;cursor:pointer;}
+  :focus-visible{outline:3px solid var(--orange-deep); outline-offset:2px;}
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(251,246,236,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:1180px;margin:0 auto;padding:16px 28px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .logo{
+    font-family:'Fraunces',serif; font-weight:700; font-size:22px;
+    display:flex; align-items:center; gap:9px;
+  }
+  .logo .dot{width:10px;height:10px;border-radius:50%;background:var(--orange);display:inline-block;}
+  .nav-links{display:flex; gap:28px; align-items:center; font-size:14.5px; font-weight:500;}
+  .nav-links a{text-decoration:none; opacity:0.75; transition:opacity .15s;}
+  .nav-links a:hover{opacity:1;}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:11px 20px; border-radius:100px; border:none;
+    font-weight:600; font-size:14.5px; text-decoration:none;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary{background:var(--orange); color:#FFF9F3; box-shadow:0 6px 16px -6px rgba(198,60,30,0.55);}
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 10px 22px -6px rgba(198,60,30,0.6);}
+  .btn-ghost{background:transparent; border:1.5px solid var(--ink); color:var(--ink);}
+  .btn-ghost:hover{background:var(--ink); color:var(--cream);}
+  .nav-cta{display:none;}
+  @media(min-width:720px){.nav-cta{display:inline-flex;}}
+  @media(max-width:720px){.nav-links{display:none;}}
+
+  /* ---------- HERO ---------- */
+  .hero{padding:76px 0 60px; overflow:hidden;}
+  .hero-grid{display:grid; grid-template-columns:1.05fr 0.95fr; gap:56px; align-items:center;}
+  @media(max-width:940px){.hero-grid{grid-template-columns:1fr;}}
+  .hero h1{
+    font-size:clamp(40px,5.4vw,68px);
+    margin-top:18px;
+    font-weight:600;
+  }
+  .hero h1 em{font-style:italic; color:var(--orange-deep); font-weight:500;}
+  .hero p.lede{
+    font-size:18.5px; line-height:1.55; color:var(--ink-soft);
+    max-width:480px; margin-top:20px;
+  }
+  .hero-ctas{display:flex; gap:14px; margin-top:32px; flex-wrap:wrap;}
+  .hero-note{margin-top:18px; font-size:13px; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace;}
+
+  /* ---- Outlet board (signature element) ---- */
+  .board{
+    background:#16210F;
+    border-radius:20px;
+    padding:22px 22px 18px;
+    box-shadow:0 30px 60px -24px rgba(22,33,15,0.55);
+    position:relative;
+    border:1px solid rgba(255,255,255,0.06);
+  }
+  .board::before{
+    content:"LIVE OUTLET STATUS";
+    position:absolute; top:-11px; left:22px;
+    background:var(--orange); color:#1a0d06;
+    font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600;
+    letter-spacing:0.08em; padding:4px 10px; border-radius:6px;
+  }
+  .board-head{
+    display:flex; justify-content:space-between; align-items:center;
+    color:#EFE9D8; font-family:'IBM Plex Mono',monospace; font-size:12px;
+    padding:10px 2px 14px; opacity:0.7; border-bottom:1px dashed rgba(255,255,255,0.15);
+    margin-bottom:6px;
+  }
+  .board-rows{display:flex; flex-direction:column;}
+  .board-row{
+    display:grid; grid-template-columns:1fr auto auto; gap:14px; align-items:center;
+    padding:13px 2px; border-bottom:1px solid rgba(255,255,255,0.07);
+  }
+  .board-row:last-child{border-bottom:none;}
+  .outlet-name{color:#F6F1E3; font-weight:500; font-size:15px;}
+  .outlet-sub{font-family:'IBM Plex Mono',monospace; font-size:11px; color:#9FAE93; margin-top:2px;}
+  .pill{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600;
+    padding:5px 11px; border-radius:100px; white-space:nowrap;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .pill::before{content:""; width:7px; height:7px; border-radius:50%; background:currentColor; animation:pulse 1.8s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.35;}}
+  .pill.red{background:rgba(228,72,58,0.16); color:var(--red-crowd);}
+  .pill.yellow{background:rgba(240,180,41,0.16); color:var(--yellow-crowd);}
+  .pill.green{background:rgba(63,163,77,0.18); color:var(--green-crowd);}
+  .wait{font-family:'IBM Plex Mono',monospace; color:#EFE9D8; font-size:13px; text-align:right; min-width:64px;}
+  .wait b{font-size:16px;}
+
+  /* ---------- PROBLEM ---------- */
+  .problem{padding:96px 0; background:var(--cream-dim); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .section-head{max-width:640px; margin-bottom:52px;}
+  .section-head h2{font-size:clamp(30px,3.6vw,44px); margin-top:14px; font-weight:600;}
+  .section-head p{font-size:16.5px; color:var(--ink-soft); margin-top:14px; line-height:1.6;}
+  .stat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:20px;}
+  @media(max-width:900px){.stat-grid{grid-template-columns:repeat(2,1fr);}}
+  .stat-card{
+    background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+    padding:26px 22px;
+  }
+  .stat-num{font-family:'Fraunces',serif; font-size:44px; font-weight:600; color:var(--orange-deep);}
+  .stat-label{font-size:13.5px; color:var(--ink-soft); margin-top:8px; line-height:1.45;}
+  .complaint-strip{
+    margin-top:44px; display:flex; flex-wrap:wrap; gap:12px;
+  }
+  .chip{
+    font-family:'IBM Plex Mono',monospace; font-size:12.5px; padding:8px 14px;
+    border:1px solid var(--line); border-radius:100px; background:var(--paper); color:var(--ink-soft);
+  }
+  .survey-note{margin-top:28px; font-size:13px; font-family:'IBM Plex Mono',monospace; color:var(--ink-soft);}
+
+  /* ---------- SOLUTION ---------- */
+  .solution{padding:100px 0;}
+  .solution-top{display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:end; margin-bottom:56px;}
+  @media(max-width:900px){.solution-top{grid-template-columns:1fr;}}
+  .solution-top h2{font-size:clamp(30px,3.6vw,44px); font-weight:600; margin-top:14px;}
+  .solution-top .claim{font-size:16.5px; color:var(--ink-soft); line-height:1.6;}
+  .ticket-row{display:grid; grid-template-columns:repeat(4,1fr); gap:18px;}
+  @media(max-width:900px){.ticket-row{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:560px){.ticket-row{grid-template-columns:1fr;}}
+  .ticket{
+    background:var(--paper); border:1px solid var(--line); border-radius:10px;
+    padding:22px 20px 24px; position:relative;
+  }
+  .ticket::after{
+    content:""; position:absolute; left:0; right:0; bottom:0; height:1px;
+    background-image:linear-gradient(to right, var(--line) 60%, transparent 0%);
+    background-size:10px 1px; background-repeat:repeat-x;
+  }
+  .ticket-no{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--orange-deep); font-weight:600; letter-spacing:0.06em;}
+  .ticket h3{font-size:19px; margin-top:12px; font-weight:600;}
+  .ticket p{font-size:14px; color:var(--ink-soft); margin-top:8px; line-height:1.55;}
+
+  /* ---------- FEATURES ---------- */
+  .features{padding:100px 0; background:var(--cream-dim); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .feat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;}
+  @media(max-width:900px){.feat-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:560px){.feat-grid{grid-template-columns:1fr;}}
+  .feat-cell{background:var(--paper); padding:26px 22px; min-height:150px; display:flex; flex-direction:column; gap:10px;}
+  .feat-icon{width:34px; height:34px; display:flex; align-items:center; justify-content:center; color:var(--green);}
+  .feat-cell h4{font-size:16px; font-weight:600;}
+  .feat-cell p{font-size:13.5px; color:var(--ink-soft); line-height:1.5; margin:0;}
+
+  /* ---------- DEMO ---------- */
+  .demo{padding:100px 0;}
+  .demo-layout{display:grid; grid-template-columns:0.8fr 1.2fr; gap:48px; align-items:start; margin-top:44px;}
+  @media(max-width:900px){.demo-layout{grid-template-columns:1fr;}}
+  .tab-list{display:flex; flex-direction:column; gap:6px;}
+  .tab-btn{
+    text-align:left; background:transparent; border:1px solid transparent; border-radius:10px;
+    padding:14px 16px; display:flex; flex-direction:column; gap:3px;
+  }
+  .tab-btn .t-title{font-family:'Fraunces',serif; font-size:17px; font-weight:600;}
+  .tab-btn .t-sub{font-size:12.5px; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace;}
+  .tab-btn.active{background:var(--paper); border-color:var(--line); box-shadow:0 8px 20px -14px rgba(34,48,30,0.4);}
+  .tab-btn.active .t-title{color:var(--orange-deep);}
+  .tab-btn:not(.active){opacity:0.55;}
+  .tab-btn:not(.active):hover{opacity:0.85;}
+
+  .phone{
+    background:#16210F; border-radius:30px; padding:14px; width:290px; margin:0 auto;
+    box-shadow:0 30px 60px -24px rgba(22,33,15,0.5);
+  }
+  .phone-screen{
+    background:var(--cream); border-radius:20px; overflow:hidden; min-height:420px;
+    display:flex; flex-direction:column;
+  }
+  .screen-bar{padding:10px 16px 6px; font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--ink-soft); display:flex; justify-content:space-between;}
+  .screen-body{padding:6px 16px 18px; flex:1;}
+  .screen-title{font-family:'Fraunces',serif; font-weight:600; font-size:17px; margin-bottom:10px;}
+  .mini-row{display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--line); font-size:12.5px;}
+  .mini-pill{font-family:'IBM Plex Mono',monospace; font-size:10px; padding:3px 8px; border-radius:100px; font-weight:600;}
+  .bar-track{height:8px; background:var(--cream-dim); border-radius:100px; margin-top:6px; overflow:hidden;}
+  .bar-fill{height:100%; border-radius:100px; background:var(--green);}
+  .qr-box{width:118px; height:118px; margin:14px auto 8px; background:repeating-conic-gradient(var(--ink) 0% 25%, transparent 0% 50%) 0 0/16px 16px; border-radius:8px; border:6px solid var(--paper);}
+  .tag{display:inline-block; font-size:10.5px; font-family:'IBM Plex Mono',monospace; padding:3px 8px; border-radius:6px; background:var(--cream-dim); margin:3px 4px 0 0; color:var(--ink-soft);}
+  .demo-caption{margin-top:16px; font-size:13px; color:var(--ink-soft); text-align:center; max-width:280px; margin-left:auto; margin-right:auto;}
+
+  /* ---------- COMPARISON ---------- */
+  .compare{padding:100px 0; background:var(--cream-dim); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  table.compare-table{width:100%; border-collapse:collapse; margin-top:44px; background:var(--paper); border-radius:var(--radius); overflow:hidden; border:1px solid var(--line);}
+  .compare-table th, .compare-table td{padding:18px 22px; text-align:left; font-size:14.5px; border-bottom:1px solid var(--line);}
+  .compare-table th{font-family:'IBM Plex Mono',monospace; font-size:12px; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); font-weight:600; background:var(--cream);}
+  .compare-table tr:last-child td{border-bottom:none;}
+  .compare-table td.them{color:var(--ink-soft);}
+  .compare-table td.us{color:var(--green); font-weight:600;}
+  .compare-table td.us::before{content:"✓ "; color:var(--green);}
+  @media(max-width:700px){.compare-table th:nth-child(2),.compare-table td:nth-child(2){display:none;}}
+
+  /* ---------- VALIDATION ---------- */
+  .validation{padding:100px 0;}
+  .val-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:44px;}
+  @media(max-width:900px){.val-grid{grid-template-columns:1fr;}}
+  .val-card{background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:28px 24px;}
+  .val-num{font-family:'Fraunces',serif; font-size:38px; font-weight:600; color:var(--orange-deep);}
+  .val-label{font-size:13.5px; color:var(--ink-soft); margin-top:8px;}
+  .quote-row{margin-top:28px; display:grid; grid-template-columns:repeat(2,1fr); gap:18px;}
+  @media(max-width:700px){.quote-row{grid-template-columns:1fr;}}
+  .quote-card{
+    border:1px dashed var(--line); border-radius:12px; padding:20px 22px; font-size:14px; color:var(--ink-soft);
+    font-style:italic; position:relative; background:var(--paper);
+  }
+  .quote-card .src{margin-top:10px; font-style:normal; font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--orange-deep);}
+
+  /* ---------- CTA / FOOTER ---------- */
+  .cta-final{padding:110px 0 60px; background:var(--ink); color:var(--cream); border-top:1px solid var(--line);}
+  .cta-final .wrap{text-align:center;}
+  .cta-final h2{color:var(--cream); font-size:clamp(32px,4.6vw,54px); font-weight:600;}
+  .cta-final p{color:#C9D2C3; max-width:520px; margin:18px auto 0; font-size:16.5px; line-height:1.6;}
+  .cta-final .hero-ctas{justify-content:center; margin-top:34px;}
+  .cta-final .btn-ghost{border-color:var(--cream); color:var(--cream);}
+  .cta-final .btn-ghost:hover{background:var(--cream); color:var(--ink);}
+  footer{margin-top:80px; border-top:1px solid rgba(255,255,255,0.12); padding-top:32px; padding-bottom:10px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; font-size:13px; color:#9FAE93; font-family:'IBM Plex Mono',monospace;}
+
+  .reveal{opacity:0; transform:translateY(18px); transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="logo"><span class="dot"></span>CU Bite</div>
+    <div class="nav-links">
+      <a href="#problem">The Problem</a>
+      <a href="#solution">Solution</a>
+      <a href="#features">Features</a>
+      <a href="#demo">Demo</a>
+      <a href="#compare">Why Us</a>
+    </div>
+    <a href="#demo" class="btn btn-primary nav-cta">See How It Works</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Christ University · Campus Dining</span>
+      <h1>Skip the queue,<br><em>not the meal.</em></h1>
+      <p class="lede">CU Bite is a time-and-crowd intelligence system for campus dining — it syncs with your timetable, spreads students across outlets, and turns off-peak eating into a reward instead of an inconvenience.</p>
+      <div class="hero-ctas">
+        <a href="#demo" class="btn btn-primary">See How It Works</a>
+        <a href="#validation" class="btn btn-ghost">View Campus Data</a>
+      </div>
+      <div class="hero-note">// 37 students surveyed · 4 outlets tracked live</div>
+    </div>
+    <div class="board reveal">
+      <div class="board-head"><span>OUTLET</span><span>STATUS · ETA</span></div>
+      <div class="board-rows" id="board-rows">
+        <div class="board-row">
+          <div><div class="outlet-name">Central Cafeteria</div><div class="outlet-sub">Block A · Ground Floor</div></div>
+          <span class="pill red">CROWDED</span>
+          <div class="wait"><b>18</b> min</div>
+        </div>
+        <div class="board-row">
+          <div><div class="outlet-name">The Green Table</div><div class="outlet-sub">Block C · Level 1</div></div>
+          <span class="pill yellow">FILLING UP</span>
+          <div class="wait"><b>9</b> min</div>
+        </div>
+        <div class="board-row">
+          <div><div class="outlet-name">Quick Bites Kiosk</div><div class="outlet-sub">Near Auditorium</div></div>
+          <span class="pill green">OPEN</span>
+          <div class="wait"><b>2</b> min</div>
+        </div>
+        <div class="board-row">
+          <div><div class="outlet-name">South Court Deli</div><div class="outlet-sub">Block D · Ground Floor</div></div>
+          <span class="pill green">OPEN</span>
+          <div class="wait"><b>4</b> min</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- PROBLEM -->
+<section class="problem" id="problem">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">The Problem</span>
+      <h2>Every class lets out at once. So does every stomach.</h2>
+      <p>Christ University's timetables overlap in the same narrow lunch window, pushing hundreds of students into the same cafeterias at the same minute. We surveyed 37 students to measure how bad it actually is.</p>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card reveal"><div class="stat-num">~70%</div><div class="stat-label">have avoided the cafeteria altogether because of crowding</div></div>
+      <div class="stat-card reveal"><div class="stat-num">~50%</div><div class="stat-label">have been late to class waiting on cafeteria delays</div></div>
+      <div class="stat-card reveal"><div class="stat-num">4–5<span style="font-size:22px;">/5</span></div><div class="stat-label">average severity rating students gave to cafeteria crowding</div></div>
+      <div class="stat-card reveal"><div class="stat-num">37</div><div class="stat-label">students surveyed on campus — real data, not assumptions</div></div>
+    </div>
+    <div class="complaint-strip">
+      <span class="chip">Long queues</span>
+      <span class="chip">No seating</span>
+      <span class="chip">Crowded ordering counters</span>
+      <span class="chip">Payment delays</span>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section class="solution" id="solution">
+  <div class="wrap">
+    <div class="solution-top reveal">
+      <div>
+        <span class="eyebrow">The Solution</span>
+        <h2>Think of it as a traffic controller for dining.</h2>
+      </div>
+      <p class="claim">CU Bite isn't another food-ordering app. It reads live crowd data and your class schedule together, then quietly redirects demand before a queue ever forms.</p>
+    </div>
+    <div class="ticket-row">
+      <div class="ticket reveal"><div class="ticket-no">TOKEN 01 · DETECT</div><h3>Show live crowd status</h3><p>Every outlet reports real-time occupancy, so students see the full picture before they walk anywhere.</p></div>
+      <div class="ticket reveal"><div class="ticket-no">TOKEN 02 · SYNC</div><h3>Match it to your timetable</h3><p>CU Bite reads free periods and suggests the lunch window that avoids the rush and still gets you to class on time.</p></div>
+      <div class="ticket reveal"><div class="ticket-no">TOKEN 03 · REWARD</div><h3>Pay you for going off-peak</h3><p>Eating during a quieter slot earns loyalty tier progress — the calmer the hour, the better the reward.</p></div>
+      <div class="ticket reveal"><div class="ticket-no">TOKEN 04 · SIMPLIFY</div><h3>Remove the friction</h3><p>Group ordering, split bills, and express pickup make the actual transaction close to instant.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Full Feature Set</span>
+      <h2>Twelve tools, one job: no more standing in line.</h2>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-cell reveal"><div class="feat-icon">🗺️</div><h4>Live Crowd Heatmap</h4><p>Real-time red / yellow / green status across every cafeteria outlet.</p></div>
+      <div class="feat-cell reveal"><div class="feat-icon">📈</div><h4>AI Wait-Time Predictor</h4><p>Forecasts crowd levels 30–60 minutes ahead using historical patterns.</p></div>
+      <div class="feat-cell reveal"><div class="feat-icon">🗓️</div><h4>Timetable-Synced Pre-Booking</h4><p>Suggests a personal lunch slot based on your actual class schedule.</p></div>
+      <div class="feat-cell reveal"><div class="feat-icon">⏱️</div><h4>Class Gap Sync</h4><p>Calculates real free time, including walking distance to the cafeteria.</p></div>
+      <div class="feat-cell reveal"><div class="feat-icon">🏅</div><h4>Off-Peak Loyalty Tiers</h4><p>Bronze, Silver, and Gold rewards for eating during quieter hours.</p></div>
+      <div class="feat-cell reveal"><div class="feat-icon">👥</div><h4>Buddy Batch Ordering</h4><p>Syncs orders with friends into one combined pickup, one trip.</p></div>
+      <div class="feat-cell reveal"><div class="feat-icon">🧾</div><h4>Split Bill</h4><p>Automatically splits a group order's bill by individual items.</p></div>
+      <div class="feat-cell reveal"><div class="feat-icon">📦</div><h4>Express Scan & Collect</h4><p>A dedicated pre-order pickup counter — no queue, no waiting.</p></div>
+      <div class="feat-cell reveal"><div class="feat-icon">🥗</div><h4>Dietary Transparency</h4><p>Allergens, calories, and macros, plus vegan / vegetarian / Jain filters.</p></div>
+      <div class="feat-cell reveal"><div class="feat-icon">🪪</div><h4>Offline Token Backup</h4><p>An ID-card kiosk for students without smartphones on hand.</p></div>
+      <div class="feat-cell reveal"><div class="feat-icon">⚡</div><h4>Surplus Flash Alerts</h4><p>Discounted surplus food alerts as outlets near closing time.</p></div>
+      <div class="feat-cell reveal"><div class="feat-icon">💬</div><h4>Feedback-to-Fix Loop</h4><p>A visible tab showing the real changes driven by student feedback.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section class="demo" id="demo">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Interactive Demo</span>
+      <h2>Walk through the app, screen by screen.</h2>
+      <p>A clickable look at the six moments where CU Bite actually saves you time.</p>
+    </div>
+    <div class="demo-layout">
+      <div class="tab-list" id="tab-list">
+        <button class="tab-btn active" data-tab="0"><span class="t-title">Home</span><span class="t-sub">Crowd heatmap across outlets</span></button>
+        <button class="tab-btn" data-tab="1"><span class="t-title">Booking</span><span class="t-sub">Timetable-synced lunch slot</span></button>
+        <button class="tab-btn" data-tab="2"><span class="t-title">Order</span><span class="t-sub">Menu with dietary filters</span></button>
+        <button class="tab-btn" data-tab="3"><span class="t-title">Group Order</span><span class="t-sub">Buddy Batch + Split Bill</span></button>
+        <button class="tab-btn" data-tab="4"><span class="t-title">Rewards</span><span class="t-sub">Off-peak loyalty progress</span></button>
+        <button class="tab-btn" data-tab="5"><span class="t-title">Pickup</span><span class="t-sub">Express Scan & Collect</span></button>
+      </div>
+      <div>
+        <div class="phone">
+          <div class="phone-screen" id="phone-screen"><!-- injected --></div>
+        </div>
+        <div class="demo-caption" id="demo-caption">Home screen — live crowd heatmap across four outlets.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section class="compare" id="compare">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Why CU Bite Is Different</span>
+      <h2>Existing apps skip a queue. CU Bite prevents one.</h2>
+    </div>
+    <table class="compare-table reveal">
+      <tr><th>Capability</th><th>SmartQ / FoodFox</th><th>CU Bite</th></tr>
+      <tr><td>Queue skipping</td><td class="them">Single outlet only</td><td class="us">Balances crowd across all outlets</td></tr>
+      <tr><td>Ordering</td><td class="them">Generic food ordering</td><td class="us">Synced to Christ's actual timetable</td></tr>
+      <tr><td>Rewards</td><td class="them">Based on how much you spend</td><td class="us">Based on when you eat</td></tr>
+      <tr><td>Access</td><td class="them">Smartphone-only</td><td class="us">Offline kiosk backup included</td></tr>
+      <tr><td>Dietary info</td><td class="them">Minimal detail</td><td class="us">Full allergen / calorie / macro transparency</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- VALIDATION -->
+<section class="validation" id="validation">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Validation</span>
+      <h2>We asked before we built.</h2>
+      <p>37 Christ University students surveyed — real campus data, not assumptions.</p>
+    </div>
+    <div class="val-grid">
+      <div class="val-card reveal"><div class="val-num">80%+</div><div class="val-label">said "yes" they would use a pre-order app if introduced</div></div>
+      <div class="val-card reveal"><div class="val-num">70%</div><div class="val-label">would recommend the system if Christ University implemented it</div></div>
+      <div class="val-card reveal"><div class="val-num">37</div><div class="val-label">students surveyed directly on campus</div></div>
+    </div>
+    <div class="quote-row">
+      <div class="quote-card reveal">"[Insert short interview quote once telephonic interviews are finalized]"<div class="src">— Student, Christ University</div></div>
+      <div class="quote-card reveal">"[Insert short interview quote once telephonic interviews are finalized]"<div class="src">— Student, Christ University</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA / FOOTER -->
+<section class="cta-final">
+  <div class="wrap">
+    <span class="eyebrow" style="color:var(--gold);">Bring It To Campus</span>
+    <h2>Let's bring CU Bite to Christ University.</h2>
+    <p>A working demo, real survey data, and a plan to give every student their lunch hour back.</p>
+    <div class="hero-ctas">
+      <a href="#demo" class="btn btn-primary">See the Demo Again</a>
+      <a href="#" class="btn btn-ghost">Contact the Team</a>
+    </div>
+    <footer>
+      <span>CU Bite © 2026 — Built by students, for students.</span>
+      <span>Christ University · Bengaluru</span>
+    </footer>
+  </div>
+</section>
+
+<script>
+  // Reveal on scroll
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  },{threshold:0.15});
+  revealEls.forEach(el=>io.observe(el));
+
+  // Board row status cycling (subtle live feel)
+  const boardStates = [
+    [['red','18'],['yellow','9'],['green','2'],['green','4']],
+    [['red','16'],['red','14'],['yellow','7'],['green','3']],
+    [['yellow','11'],['yellow','8'],['green','1'],['yellow','6']],
+  ];
+  let stateIdx = 0;
+  function applyBoardState(state){
+    const rows = document.querySelectorAll('#board-rows .board-row');
+    rows.forEach((row,i)=>{
+      const pill = row.querySelector('.pill');
+      const waitB = row.querySelector('.wait b');
+      const [color,mins] = state[i];
+      pill.classList.remove('red','yellow','green');
+      pill.classList.add(color);
+      pill.textContent = color==='red' ? 'CROWDED' : color==='yellow' ? 'FILLING UP' : 'OPEN';
+      waitB.textContent = mins;
+    });
+  }
+  setInterval(()=>{
+    stateIdx = (stateIdx+1)%boardStates.length;
+    applyBoardState(boardStates[stateIdx]);
+  }, 3600);
+
+  // Demo tabs
+  const screens = [
+    {
+      caption: "Home screen — live crowd heatmap across four outlets.",
+      html: `<div class="screen-bar"><span>9:41</span><span>CU Bite</span></div>
+        <div class="screen-body">
+          <div class="screen-title">Good afternoon 👋</div>
+          <div class="mini-row"><span>Central Cafeteria</span><span class="mini-pill" style="background:rgba(228,72,58,.15);color:#E4483A;">CROWDED</span></div>
+          <div class="mini-row"><span>The Green Table</span><span class="mini-pill" style="background:rgba(240,180,41,.18);color:#B8801F;">FILLING UP</span></div>
+          <div class="mini-row"><span>Quick Bites Kiosk</span><span class="mini-pill" style="background:rgba(63,163,77,.18);color:#2F6B3A;">OPEN</span></div>
+          <div class="mini-row" style="border-bottom:none;"><span>South Court Deli</span><span class="mini-pill" style="background:rgba(63,163,77,.18);color:#2F6B3A;">OPEN</span></div>
+        </div>`
+    },
+    {
+      caption: "Booking screen — a lunch slot suggested from your timetable.",
+      html: `<div class="screen-bar"><span>9:41</span><span>Booking</span></div>
+        <div class="screen-body">
+          <div class="screen-title">Your free period</div>
+          <p style="font-size:12.5px;color:var(--ink-soft);margin:0 0 10px;">Free 12:40 – 1:20pm · 6 min walk to South Court Deli</p>
+          <div class="mini-row"><span>12:45 PM slot</span><span class="mini-pill" style="background:rgba(63,163,77,.18);color:#2F6B3A;">SUGGESTED</span></div>
+          <div class="mini-row" style="border-bottom:none;"><span>1:10 PM slot</span><span class="mini-pill" style="background:var(--cream-dim);color:var(--ink-soft);">BACKUP</span></div>
+        </div>`
+    },
+    {
+      caption: "Order screen — menu with dietary and allergen filters visible.",
+      html: `<div class="screen-bar"><span>9:41</span><span>Order</span></div>
+        <div class="screen-body">
+          <div class="screen-title">South Court Deli</div>
+          <div><span class="tag">Vegan</span><span class="tag">Jain</span><span class="tag">No Nuts</span></div>
+          <div class="mini-row" style="margin-top:8px;"><span>Veg Grain Bowl</span><span>₹140</span></div>
+          <div class="mini-row" style="border-bottom:none;"><span>Paneer Wrap</span><span>₹110</span></div>
+        </div>`
+    },
+    {
+      caption: "Group order — Buddy Batch pickup with an itemised Split Bill.",
+      html: `<div class="screen-bar"><span>9:41</span><span>Group Order</span></div>
+        <div class="screen-body">
+          <div class="screen-title">Buddy Batch · 3 joined</div>
+          <div class="mini-row"><span>You</span><span>₹140</span></div>
+          <div class="mini-row"><span>Aarav</span><span>₹110</span></div>
+          <div class="mini-row" style="border-bottom:none;"><span>Meera</span><span>₹95</span></div>
+        </div>`
+    },
+    {
+      caption: "Rewards screen — off-peak loyalty tier progress.",
+      html: `<div class="screen-bar"><span>9:41</span><span>Rewards</span></div>
+        <div class="screen-body">
+          <div class="screen-title">Silver Tier · 620 pts</div>
+          <div class="bar-track"><div class="bar-fill" style="width:62%;"></div></div>
+          <p style="font-size:12px;color:var(--ink-soft);margin-top:8px;">380 pts to Gold — eat off-peak twice more this week.</p>
+        </div>`
+    },
+    {
+      caption: "Pickup screen — Express Scan & Collect, no queue required.",
+      html: `<div class="screen-bar"><span>9:41</span><span>Pickup</span></div>
+        <div class="screen-body" style="text-align:center;">
+          <div class="screen-title">Order #0482 ready</div>
+          <div class="qr-box"></div>
+          <p style="font-size:12px;color:var(--ink-soft);">Scan at the Express counter</p>
+        </div>`
+    },
+  ];
+  const phoneScreen = document.getElementById('phone-screen');
+  const demoCaption = document.getElementById('demo-caption');
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  function setTab(idx){
+    phoneScreen.innerHTML = screens[idx].html;
+    demoCaption.textContent = screens[idx].caption;
+    tabBtns.forEach(b=>b.classList.toggle('active', b.dataset.tab==String(idx)));
+  }
+  tabBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=> setTab(Number(btn.dataset.tab)));
+  });
+  setTab(0);
+</script>
+
+</body>
+</html>
